@@ -1,0 +1,155 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/anek-bangla";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Anek Bangla Variable", "Noto Sans Bengali", sans-serif;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-hit: var(--hit);
+  --color-near: var(--near);
+  --color-mark: var(--mark);
+  --color-mark-foreground: var(--mark-foreground);
+  --color-board: var(--board);
+  --color-board-ink: var(--board-ink);
+  --color-board-dim: var(--board-dim);
+  --color-board-line: var(--board-line);
+  --color-sign-left: var(--sign-left);
+  --color-sign-right: var(--sign-right);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-hit: hit 1.6s var(--ease-out) forwards;
+
+  @keyframes hit {
+    from {
+      opacity: 0.8;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+/* The screen holds the camera and stays dark in both themes. */
+@theme {
+  --color-screen: #17161b;
+  --color-screen-raised: #2b2932;
+  --color-screen-ink: #f4f3f7;
+  --color-screen-dim: #b7b4c1;
+  /* keep in step with COLORS in src/engine/figure.ts */
+  --color-screen-left: #ff7a6b;
+  --color-screen-right: #7fa2ff;
+}
+
+/* Signs are drawn on the board: pale butter by day, slate by night. */
+:root {
+  color-scheme: light;
+  --radius: 0.75rem;
+  --background: #fafafb;
+  --foreground: #1b1a20;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: #1b1a20;
+  --primary-foreground: #ffffff;
+  --secondary: #efeef2;
+  --secondary-foreground: var(--foreground);
+  --muted: #efeef2;
+  --muted-foreground: #5f5c69;
+  --accent: #efeef2;
+  --accent-foreground: var(--foreground);
+  --destructive: #bf2a22;
+  --hit: #17713f;
+  --near: #8a5200;
+  --border: rgb(27 26 32 / 0.12);
+  --input: rgb(27 26 32 / 0.24);
+  --ring: #1b1a20;
+  --mark: #f3d58d;
+  --mark-foreground: #1b1a20;
+  --board: #fbf1d9;
+  --board-ink: #1b1a20;
+  --board-dim: #655a41;
+  --board-line: rgb(27 26 32 / 0.12);
+  --sign-torso: #f2dfb0;
+  --sign-arm: #e6cb8a;
+  --sign-left: #cb1f1a;
+  --sign-right: #2440c4;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #121116;
+  --foreground: #eeedf2;
+  --card: #1a191f;
+  --popover: #201f26;
+  --primary: #f3d58d;
+  --primary-foreground: #1b1a20;
+  --secondary: #2a2931;
+  --muted: #2a2931;
+  --muted-foreground: #a5a2b0;
+  --accent: #2a2931;
+  --destructive: #ff8177;
+  --hit: #5fcf8e;
+  --near: #f3d58d;
+  --border: rgb(238 237 242 / 0.1);
+  --input: rgb(238 237 242 / 0.2);
+  --ring: #f3d58d;
+  --board: #201f27;
+  --board-ink: #eeedf2;
+  --board-dim: #b0adbb;
+  --board-line: rgb(238 237 242 / 0.14);
+  --sign-torso: #34323e;
+  --sign-arm: #4d4a59;
+  --sign-left: #ff7a6b;
+  --sign-right: #7fa2ff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-[1240px] px-5 md:px-8;
+}
+
+@utility heading {
+  @apply text-3xl leading-tight font-semibold tracking-[-0.01em] text-balance md:text-5xl;
+}

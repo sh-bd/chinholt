@@ -1,176 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ChinhoLT: Bangla Sign Language recognition in your browser</title>
-  <meta name="creator" content="Md. Shamimul Haque">
-  <meta property="og:title" content="ChinhoLT: Real-time Bangla Sign Language Recognition">
-  <meta property="og:description" content="401 Bangla Sign Language words recognised live in your browser. Model and website built from scratch by Md. Shamimul Haque">
-  <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "ChinhoLT", "description": "Real-time Bangla Sign Language recognition in the browser (401 words)", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "creator": {"@type": "Person", "name": "Md. Shamimul Haque", "sameAs": ["https://orcid.org/0009-0002-1047-5766", "https://www.linkedin.com/in/sh4mim/", "https://github.com/sh-bd"]}}</script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%A4%9F%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <meta name="description" content="ChinhoLT by Md. Shamimul Haque. Real-time recognition of 401 Bangla Sign Language words. Runs entirely in your browser; video never leaves your device.">
-  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');</script>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <nav class="topnav"><div class="in">
-    <a class="brand" href="#top">ChinhoLT</a>
-    <a class="l" href="#demo">Live demo</a>
-    <a class="l" href="#vocab">401 words</a>
-    <a class="l" href="#how">How it works</a>
-    <button id="theme" aria-label="Toggle light / dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-  </div></nav>
-
-  <header class="hero" id="top">
-    <h1 class="brandname">ChinhoLT</h1>
-    <p class="tagline">Real-time Bangla Sign Language Recognition</p>
-    <p class="sub">401 words, recognised live in your browser</p>
-    <div class="ribbon">🤟 Try it now: <b>no install, no upload</b></div>
-    <div class="btns">
-      <a href="#demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Live demo</a>
-      <a href="#vocab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/></svg>401 words</a>
-      <a class="ghost" href="#how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7.5 7.5l3.5 9M16.5 7.5l-3.5 9"/></svg>How it works</a>
-    </div>
-    <p class="tldr">Sign a word in front of your camera and the model names it. Pose and hand landmarks are tracked with MediaPipe, and the <b>ChinhoLT</b> model classifies them, <b>all inside this browser tab, so your video never leaves your device.</b></p>
-  </header>
-
-  <div class="stats">
-    <div><b>401</b><span>Bangla sign words</span></div>
-    <div class="hot"><b>87.5%</b><span>top-1 on unseen signers</span></div>
-    <div><b>97.6%</b><span>top-5 on unseen signers</span></div>
-    <div><b>BdSLW401</b><span>used dataset</span></div>
-  </div>
-
-  <main id="demo">
-    <section>
-      <div class="stage card" id="stage-wrap">
-        <canvas id="stage"></canvas>
-        <video id="video" playsinline muted></video>
-        <div id="placeholder"><b>Camera is off</b><span>Start the camera, or try a recorded video of a single sign.</span></div>
-        <div class="overlay">
-          <span id="status" class="badge loading">Loading…</span>
-          <div class="hands"><span class="hand" id="hand-l">L hand</span><span class="hand" id="hand-r">R hand</span></div>
-        </div>
-        <div id="rec" hidden><span>Recording sign…</span></div>
-        <div class="stage-credit">ChinhoLT · Haque et al.</div>
-      </div>
-      <div class="load"><div id="loadbar"></div></div>
-
-      <div class="controls">
-        <button id="btn-start" class="primary" disabled>Start camera</button>
-        <button id="btn-stop" disabled>Stop</button>
-        <button id="btn-upload" disabled>Try a video file</button>
-        <input id="file" type="file" accept="video/*" hidden>
-        <div class="seg" role="radiogroup" aria-label="Recognition mode">
-          <label><input type="radio" name="mode" value="auto" checked><span>One sign at a time</span></label>
-          <label><input type="radio" name="mode" value="continuous"><span>Continuous</span></label>
-        </div>
-      </div>
-      <p id="hint" data-mode="auto">
-        <span data-for="auto">Keep your head, shoulders and hands in view. Start with hands lowered, sign <b>one word</b>, then lower your hands. The word appears when your hands leave the frame.</span>
-        <span data-for="continuous">Continuous mode classifies the last couple of seconds every quarter-second. It is jumpier than one-sign mode, because the model was trained on whole, separate signs.</span>
-      </p>
-    </section>
-
-    <aside>
-      <div class="card practice" id="practice">
-        <div class="eyebrow">Practice</div>
-        <div class="idle">Pick any word from the vocabulary below, or let the page choose one, then sign it and see if the model agrees.</div>
-        <div class="tgt"><div id="t-bn" class="bn"></div><div id="t-sub"></div><div id="t-sign-wrap" hidden><canvas id="t-sign" title="Tap to replay"></canvas><small>How to sign it · <span class="hl">signer's left hand</span> · <span class="hr">signer's right hand</span><br><span id="t-sign-view"></span> <button id="t-sign-flip" type="button"></button></small><div class="either">🤚 <b>Either hand works.</b> Sign with your left or right hand, the model recognises both.</div></div><div id="t-msg"></div><div id="t-score"></div></div>
-        <div class="prow"><button id="t-random" class="primary">Random word</button><button id="t-clear">Stop practice</button></div>
-      </div>
-      <div class="card result">
-        <div class="result-head"><span class="eyebrow">Prediction <span id="pstate" hidden></span></span><span id="word-id" hidden></span></div>
-        <div id="word" class="bn">-</div>
-        <div id="word-sub"></div>
-        <div id="conf">Waiting for a sign</div>
-        <ol id="top5"></ol>
-      </div>
-      <div class="card hist">
-        <div class="hist-head"><span class="eyebrow">Recognised so far</span><button id="btn-clear">Clear</button></div>
-        <div id="history"></div>
-      </div>
-      <details class="card">
-        <summary>Settings</summary>
-        <div class="opt"><label for="opt-tta">Test-time augmentation<small>Averages 3 time-shifted views. Slower, barely more accurate</small></label><input id="opt-tta" type="checkbox"></div>
-        <div class="opt"><label for="opt-left">I sign left-handed<small>Mirrors the input so your dominant hand matches training</small></label><input id="opt-left" type="checkbox"></div>
-        <div class="opt"><label for="opt-calib">Body framing<small>Corrects camera aspect ratio and body proportions</small></label>
-          <select id="opt-calib"><option value="auto">Auto</option><option value="4:3">Train video 4:3</option><option value="16:9">Train video 16:9</option><option value="off">Off</option></select></div>
-        <div class="opt"><label for="opt-window">Continuous window<small>How much recent motion is one sign</small></label>
-          <span><input id="opt-window" type="range" min="1" max="3.5" step="0.1" value="2"> <span id="opt-window-v">2.0 s</span></span></div>
-        <div id="stats">-</div>
-      </details>
-    </aside>
-  </main>
-
-  <section class="vocab" id="vocab">
-    <div class="vocab-head">
-      <div>
-        <h2><span class="bn">৪০১টি শব্দ</span>401 words the model knows</h2>
-        <p>These are the only signs the model can recognise. Search or browse by topic, and tap a word to practise it.</p>
-      </div>
-      <input id="vsearch" type="search" placeholder="Search বাংলা, romanised or English…" aria-label="Search words">
-    </div>
-    <div class="topics" id="vtopics"></div>
-    <div id="vcount"></div>
-    <div class="vgrid" id="vgrid"></div>
-  </section>
-
-
-  <section class="how" id="how" aria-label="How the model works">
-    <h3 class="sec-title">How ChinhoLT works</h3>
-    <p class="sec-lede">ChinhoLT never looks at raw pixels. It reads the <b>skeleton</b> of a signer (body, arms and every finger joint) and learns how that skeleton moves over time. That keeps it small, fast, private and far less sensitive to background, lighting, clothing or skin tone.</p>
-    <ol class="pipe">
-      <li><span class="n">1</span><b>Track</b><p>MediaPipe Holistic finds 33 body points and 21 points on each hand in every frame. The sign is resampled to <b>16 frames</b>.</p></li>
-      <li><span class="n">2</span><b>Normalise</b><p>Everything is centred on the shoulders and measured in shoulder widths, so distance to the camera and body size drop out.</p></li>
-      <li><span class="n">3</span><b>Describe</b><p><b>57 landmarks</b> (15 face &amp; body, 42 hand) each get 16 features: position, motion, hand shape in the palm’s own axes and finger bend, plus 80 whole-frame relations like fingertip-to-face distances.</p></li>
-      <li><span class="n">4</span><b>Look in space</b><p>Attention lets every landmark look at every other within a frame, building one picture of the pose: which fingers touch, where the hand is against the body.</p></li>
-      <li><span class="n">5</span><b>Look in time</b><p>A multi-scale temporal CNN catches short movements, then a <b>Transformer</b> ties the whole sign together from start to end.</p></li>
-      <li><span class="n">6</span><b>Decide</b><p>A classifier scores all <b>401 words</b>. The page shows the best five and how confident it is.</p></li>
-    </ol>
-
-    <div class="train">
-      <h4>Trained to work on people it has never seen</h4>
-      <div class="tgrid">
-        <div><b>Signer-adversarial head</b>A second head tries to guess <i>who</i> is signing; the model is penalised when it can, so it learns the sign, not the signer.</div>
-        <div><b>Cross-signer contrastive loss</b>The same word from different people is pulled together, different words pushed apart.</div>
-        <div><b>Mirror augmentation</b>Clips are flipped left↔right during training, so a sign works with either hand.</div>
-        <div><b>Heavy augmentation</b>Random rotation, scale, shear, arm length, hand drop-outs and frame holds mimic real cameras and real people.</div>
-        <div><b>Distillation</b>Three independently trained models teach one student, which keeps their accuracy in a single 3 MB model.</div>
-        <div><b>Honest evaluation</b>Two signers (S04, S08) were held out completely; the 87.5 % top-1 is measured only on them.</div>
-      </div>
-    </div>
-
-    <div class="specs">
-      <div><b>2.75 M</b><span>parameters</span></div>
-      <div><b>3 MB</b><span>int8 model in your browser</span></div>
-      <div><b>16 × 57</b><span>frames × landmarks per sign</span></div>
-      <div><b>18</b><span>signers in BdSLW401</span></div>
-    </div>
-    <div class="about about2">
-    <div class="card"><h3>How well it does</h3>On signers it never saw in training (S04, S08 of BdSLW401): <b>87.5 % top-1</b> and <b>97.6 % top-5</b> over 401 words. The model on this page uses the same recipe, retrained on all 18 signers. A live webcam differs from the recorded dataset, so expect lower accuracy here.</div>
-    <div class="card"><h3>Privacy</h3>MediaPipe HolisticLandmarker finds your pose and hands, and ONNX Runtime runs the model, both inside this browser tab. <b>No video, image or landmark ever leaves your device.</b></div>
-    </div>
-  </section>
-
-
-  <footer>
-    <p>© 2026 · Built with <span class="heart" aria-label="love">♥</span> by <span class="author-name"><a href="https://www.linkedin.com/in/sh4mim/" target="_blank" rel="noopener noreferrer">Md. Shamimul Haque</a></span> in Rajshahi, Bangladesh</p>
-    Uses <a href="https://github.com/google-ai-edge/mediapipe" target="_blank" rel="noopener">MediaPipe Holistic</a> and
-    <a href="https://onnxruntime.ai" target="_blank" rel="noopener">ONNX Runtime Web</a>. Dataset: <a href="https://www.kaggle.com/datasets/hasanssl/bdslw401" target="_blank" rel="noopener">BdSLW401</a>.
-  </footer>
-
-  <script>
-    (() => {
-      const root = document.documentElement;
-      document.getElementById('theme').onclick = () => { root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('theme', root.dataset.theme); };
-    })();
-  </script>
-  <script type="module" src="app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ChinhoLT: Bangla Sign Language recognition in your browser</title>
+    <meta
+      name="description"
+      content="ChinhoLT by Md. Shamimul Haque. Real-time recognition of 401 Bangla Sign Language words. Runs entirely in your browser; video never leaves your device."
+    />
+    <meta name="creator" content="Md. Shamimul Haque" />
+    <meta
+      name="theme-color"
+      content="#fafafb"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#121116"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      property="og:title"
+      content="ChinhoLT: Real-time Bangla Sign Language Recognition"
+    />
+    <meta
+      property="og:description"
+      content="401 Bangla Sign Language words recognised live in your browser. Model and website built from scratch by Md. Shamimul Haque"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "ChinhoLT",
+        "description": "Real-time Bangla Sign Language recognition in the browser (401 words)",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any (web browser)",
+        "creator": {
+          "@type": "Person",
+          "name": "Md. Shamimul Haque",
+          "sameAs": [
+            "https://orcid.org/0009-0002-1047-5766",
+            "https://www.linkedin.com/in/sh4mim/",
+            "https://github.com/sh-bd"
+          ]
+        }
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      let theme = matchMedia("(prefers-color-scheme: light)").matches
+        ? "light"
+        : "dark"
+      try {
+        theme = localStorage.getItem("theme") || theme
+      } catch {}
+      document.documentElement.classList.toggle("dark", theme === "dark")
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript
+      >ChinhoLT recognises 401 Bangla Sign Language words from a webcam or a
+      video, inside the browser. It needs JavaScript to run.</noscript
+    >
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
